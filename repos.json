@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "description": "Local repositories managed by Repo-Chief. Replace placeholder paths with real Windows paths.",
+  "repos": [
+    {
+      "name": "InboxIQ",
+      "path": "C:/REPLACE_ME/InboxIQ",
+      "default_branch": "main",
+      "ecosystem": "python",
+      "checks": ["pytest", "ruff", "syntax"],
+      "docs_expected": ["README.md", "QUICKSTART.md", "ARCHITECTURE.md"],
+      "allow_auto_fix": true,
+      "allow_auto_commit": true,
+      "notes": "AI-assisted inbox triage tool. Start with dry-run after onboarding."
+    },
+    {
+      "name": "LocaliSense",
+      "path": "C:/REPLACE_ME/LocaliSense",
+      "default_branch": "main",
+      "ecosystem": "node",
+      "checks": ["lint", "test", "build"],
+      "docs_expected": ["README.md", "QUICKSTART.md", "CONTRIBUTING.md"],
+      "allow_auto_fix": true,
+      "allow_auto_commit": false,
+      "notes": "Location intelligence dashboard. Auto-fix allowed, auto-commit disabled until checks stabilize."
+    },
+    {
+      "name": "StreamSync",
+      "path": "C:/REPLACE_ME/StreamSync",
+      "default_branch": "master",
+      "ecosystem": "generic",
+      "checks": ["readme", "git_status", "todo_scan"],
+      "docs_expected": ["README.md", ".env.example", "ARCHITECTURE.md"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
+      "notes": "Generic automation repo. Documentation-first handling."
+    }
+  ]
+}

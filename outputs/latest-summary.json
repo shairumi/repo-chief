@@ -1,0 +1,95 @@
+{
+  "timestamp": "2026-03-10T19:04:01+00:00",
+  "mode": "dry-run",
+  "repos_scanned": [
+    "InboxIQ"
+  ],
+  "commits_made": [],
+  "checks_passed": 0,
+  "checks_failed": 1,
+  "docs_created_or_updated": [],
+  "project_suggestions_count": 2,
+  "top_blockers": [],
+  "next_recommended_actions": [
+    "Investigate path_exists and resolve the reported issue.",
+    "Create or restore README.md.",
+    "Create or restore QUICKSTART.md.",
+    "Create or restore ARCHITECTURE.md."
+  ],
+  "telegram_status": "skipped",
+  "repo_reports": [
+    {
+      "repo_name": "InboxIQ",
+      "repo_path": "C:\\REPLACE_ME\\InboxIQ",
+      "default_branch": "main",
+      "ecosystem": "python",
+      "timestamp": "2026-03-10T19:04:01+00:00",
+      "accessible": false,
+      "git_branch": "",
+      "git_status": "",
+      "findings": [
+        {
+          "priority": "P3",
+          "title": "path_exists",
+          "details": "Path does not exist: C:\\REPLACE_ME\\InboxIQ",
+          "source": "check",
+          "suggested_action": "Investigate path_exists and resolve the reported issue.",
+          "file_path": null
+        },
+        {
+          "priority": "P3",
+          "title": "Missing README.md",
+          "details": "Expected documentation file is missing: README.md",
+          "source": "docs_expected",
+          "suggested_action": "Create or restore README.md.",
+          "file_path": "C:\\REPLACE_ME\\InboxIQ\\README.md"
+        },
+        {
+          "priority": "P3",
+          "title": "Missing QUICKSTART.md",
+          "details": "Expected documentation file is missing: QUICKSTART.md",
+          "source": "docs_expected",
+          "suggested_action": "Create or restore QUICKSTART.md.",
+          "file_path": "C:\\REPLACE_ME\\InboxIQ\\QUICKSTART.md"
+        },
+        {
+          "priority": "P3",
+          "title": "Missing ARCHITECTURE.md",
+          "details": "Expected documentation file is missing: ARCHITECTURE.md",
+          "source": "docs_expected",
+          "suggested_action": "Create or restore ARCHITECTURE.md.",
+          "file_path": "C:\\REPLACE_ME\\InboxIQ\\ARCHITECTURE.md"
+        }
+      ],
+      "checks": [
+        {
+          "name": "path_exists",
+          "status": "failed",
+          "command": [],
+          "returncode": null,
+          "summary": "Path does not exist: C:\\REPLACE_ME\\InboxIQ",
+          "output": ""
+        }
+      ],
+      "docs_created_or_updated": [],
+      "project_ideas": [
+        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\inboxiq-inboxiq-operator-playbook.md",
+        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\inboxiq-inboxiq-documentation-audit-kit.md"
+      ],
+      "fixes": [],
+      "commits": [],
+      "top_blockers": [],
+      "next_actions": [
+        "Investigate path_exists and resolve the reported issue.",
+        "Create or restore README.md.",
+        "Create or restore QUICKSTART.md.",
+        "Create or restore ARCHITECTURE.md."
+      ],
+      "warnings": [
+        "Repository path is inaccessible: C:\\REPLACE_ME\\InboxIQ",
+        "Commit skipped: dry-run mode",
+        "Proposed commit message: docs: add setup and architecture docs for InboxIQ"
+      ]
+    }
+  ]
+}

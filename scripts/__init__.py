@@ -20,6 +20,8 @@ class RepoConfig:
     docs_expected: list[str] = field(default_factory=list)
     allow_auto_fix: bool = False
     allow_auto_commit: bool = False
+    maintenance_branch: str = "repo-chief-maintenance"
+    priority: int = 3
     notes: str = ""
 
     @property
@@ -60,6 +62,7 @@ class FixAction:
 
 @dataclass
 class RepoReport:
+    mode: str
     repo_name: str
     repo_path: str
     default_branch: str

@@ -1,95 +1,161 @@
 {
-  "timestamp": "2026-03-10T19:04:01+00:00",
+  "timestamp": "2026-03-14T19:48:21+00:00",
   "mode": "dry-run",
   "repos_scanned": [
-    "InboxIQ"
+    "PlayRank"
   ],
   "commits_made": [],
-  "checks_passed": 0,
-  "checks_failed": 1,
-  "docs_created_or_updated": [],
+  "checks_passed": 5,
+  "checks_failed": 2,
   "project_suggestions_count": 2,
-  "top_blockers": [],
+  "top_blockers": [
+    "README exists but is missing sections: overview, setup, usage",
+    "No environment example file found"
+  ],
   "next_recommended_actions": [
-    "Investigate path_exists and resolve the reported issue.",
-    "Create or restore README.md.",
-    "Create or restore QUICKSTART.md.",
-    "Create or restore ARCHITECTURE.md."
+    "Investigate readme_quality and resolve the reported issue.",
+    "Investigate env_example and resolve the reported issue."
   ],
   "telegram_status": "skipped",
   "repo_reports": [
     {
-      "repo_name": "InboxIQ",
-      "repo_path": "C:\\REPLACE_ME\\InboxIQ",
-      "default_branch": "main",
+      "mode": "dry-run",
+      "repo_name": "PlayRank",
+      "repo_path": "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\PlayRank",
+      "default_branch": "master",
       "ecosystem": "python",
-      "timestamp": "2026-03-10T19:04:01+00:00",
-      "accessible": false,
-      "git_branch": "",
-      "git_status": "",
+      "timestamp": "2026-03-14T19:48:21+00:00",
+      "accessible": true,
+      "git_branch": "master",
+      "git_status": "?? __pycache__/\n?? utils/__pycache__/",
       "findings": [
         {
           "priority": "P3",
-          "title": "path_exists",
-          "details": "Path does not exist: C:\\REPLACE_ME\\InboxIQ",
+          "title": "readme_quality",
+          "details": "README exists but is missing sections: overview, setup, usage",
           "source": "check",
-          "suggested_action": "Investigate path_exists and resolve the reported issue.",
+          "suggested_action": "Investigate readme_quality and resolve the reported issue.",
           "file_path": null
         },
         {
           "priority": "P3",
-          "title": "Missing README.md",
-          "details": "Expected documentation file is missing: README.md",
-          "source": "docs_expected",
-          "suggested_action": "Create or restore README.md.",
-          "file_path": "C:\\REPLACE_ME\\InboxIQ\\README.md"
-        },
-        {
-          "priority": "P3",
-          "title": "Missing QUICKSTART.md",
-          "details": "Expected documentation file is missing: QUICKSTART.md",
-          "source": "docs_expected",
-          "suggested_action": "Create or restore QUICKSTART.md.",
-          "file_path": "C:\\REPLACE_ME\\InboxIQ\\QUICKSTART.md"
-        },
-        {
-          "priority": "P3",
-          "title": "Missing ARCHITECTURE.md",
-          "details": "Expected documentation file is missing: ARCHITECTURE.md",
-          "source": "docs_expected",
-          "suggested_action": "Create or restore ARCHITECTURE.md.",
-          "file_path": "C:\\REPLACE_ME\\InboxIQ\\ARCHITECTURE.md"
+          "title": "env_example",
+          "details": "No environment example file found",
+          "source": "check",
+          "suggested_action": "Investigate env_example and resolve the reported issue.",
+          "file_path": null
         }
       ],
       "checks": [
         {
-          "name": "path_exists",
+          "name": "git branch --show-current",
+          "status": "passed",
+          "command": [
+            "git",
+            "branch",
+            "--show-current"
+          ],
+          "returncode": 0,
+          "summary": "Command exited with 0",
+          "output": "master"
+        },
+        {
+          "name": "git status --short",
+          "status": "passed",
+          "command": [
+            "git",
+            "status",
+            "--short"
+          ],
+          "returncode": 0,
+          "summary": "Command exited with 0",
+          "output": "?? __pycache__/\n?? utils/__pycache__/"
+        },
+        {
+          "name": "python -m compileall .",
+          "status": "passed",
+          "command": [
+            "python",
+            "-m",
+            "compileall",
+            "."
+          ],
+          "returncode": 0,
+          "summary": "Command exited with 0",
+          "output": "Listing '.'...\nListing '.\\\\.git'...\nListing '.\\\\.git\\\\hooks'...\nListing '.\\\\.git\\\\info'...\nListing '.\\\\.git\\\\logs'...\nListing '.\\\\.git\\\\logs\\\\refs'...\nListing '.\\\\.git\\\\logs\\\\refs\\\\heads'...\nListing '.\\\\.git\\\\objects'...\nListing '.\\\\.git\\\\objects\\\\07'...\nListing '.\\\\.git\\\\objects\\\\25'...\nListing '.\\\\.git\\\\objects\\\\2a'...\nListing '.\\\\.git\\\\objects\\\\2e'...\nListing '.\\\\.git\\\\objects\\\\55'...\nListing '.\\\\.git\\\\objects\\\\6e'...\nListing '.\\\\.git\\\\objects\\\\83'...\nListing '.\\\\.git\\\\objects\\\\86'...\nListing '.\\\\.git\\\\objects\\\\9c'...\nListing '.\\\\.git\\\\objects\\\\b1'...\nListing '.\\\\.git\\\\objects\\\\b7'...\nListing '.\\\\.git\\\\objects\\\\b8'...\nListing '.\\\\.git\\\\objects\\\\c1'...\nListing '.\\\\.git\\\\objects\\\\cb'...\nListing '.\\\\.git\\\\objects\\\\d8'...\nListing '.\\\\.git\\\\objects\\\\info'...\nListing '.\\\\.git\\\\objects\\\\pack'...\nListing '.\\\\.git\\\\refs'...\nListing '.\\\\.git\\\\refs\\\\heads'...\nListing '.\\\\.git\\\\refs\\\\tags'...\nListing '.\\\\data'...\nListing '.\\\\docs'...\nListing '.\\\\utils'..."
+        },
+        {
+          "name": "readme_quality",
           "status": "failed",
           "command": [],
           "returncode": null,
-          "summary": "Path does not exist: C:\\REPLACE_ME\\InboxIQ",
+          "summary": "README exists but is missing sections: overview, setup, usage",
+          "output": ""
+        },
+        {
+          "name": "env_example",
+          "status": "failed",
+          "command": [],
+          "returncode": null,
+          "summary": "No environment example file found",
+          "output": ""
+        },
+        {
+          "name": "setup_docs",
+          "status": "passed",
+          "command": [],
+          "returncode": null,
+          "summary": "README contains setup guidance",
+          "output": ""
+        },
+        {
+          "name": "todo_scan",
+          "status": "passed",
+          "command": [],
+          "returncode": null,
+          "summary": "No TODO/FIXME markers found",
           "output": ""
         }
       ],
-      "docs_created_or_updated": [],
       "project_ideas": [
-        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\inboxiq-inboxiq-operator-playbook.md",
-        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\inboxiq-inboxiq-documentation-audit-kit.md"
+        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\playrank-playrank-operator-playbook.md",
+        "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\github_agent\\repo-chief\\outputs\\project-ideas\\playrank-playrank-documentation-audit-kit.md"
       ],
-      "fixes": [],
+      "fixes": [
+        {
+          "category": "docs",
+          "description": "Proposed documentation/config improvements",
+          "files_changed": [
+            "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\PlayRank\\.env.example",
+            "C:\\Users\\User\\OneDrive\\AI_Agents_Apps\\PlayRank\\README.md"
+          ],
+          "commit_prefix": "docs",
+          "commit_message": "",
+          "applied": false,
+          "skipped_reason": ""
+        }
+      ],
       "commits": [],
-      "top_blockers": [],
+      "top_blockers": [
+        "README exists but is missing sections: overview, setup, usage",
+        "No environment example file found"
+      ],
       "next_actions": [
-        "Investigate path_exists and resolve the reported issue.",
-        "Create or restore README.md.",
-        "Create or restore QUICKSTART.md.",
-        "Create or restore ARCHITECTURE.md."
+        "Investigate readme_quality and resolve the reported issue.",
+        "Investigate env_example and resolve the reported issue."
       ],
       "warnings": [
-        "Repository path is inaccessible: C:\\REPLACE_ME\\InboxIQ",
         "Commit skipped: dry-run mode",
-        "Proposed commit message: docs: add setup and architecture docs for InboxIQ"
+        "Proposed commit message: docs: add setup and architecture docs for PlayRank"
+      ],
+      "proposed_docs_updates": [
+        ".env.example",
+        "README.md"
       ]
     }
+  ],
+  "proposed_docs_updates": [
+    ".env.example",
+    "README.md"
   ]
 }

@@ -1,39 +1,33 @@
 {
-  "schema_version": 1,
-  "description": "Local repositories managed by Repo-Chief. Replace placeholder paths with real Windows paths.",
+  "_comment": "Repo-Chief configuration template. Replace REPLACE_ME with your Windows username and adjust repo names, checks, and notes before running live mode.",
+  "_field_docs": {
+    "name": "Display name used in reports and commit messages.",
+    "path": "Absolute local repository path on disk.",
+    "default_branch": "Primary branch that humans merge into, usually main or master.",
+    "ecosystem": "Use python, node, generic, or auto to let Repo-Chief detect it.",
+    "checks": "Checks Repo-Chief should attempt for the repository.",
+    "docs_expected": "Repository-local docs that should exist.",
+    "allow_auto_fix": "Allow bounded automated edits during live mode.",
+    "allow_auto_commit": "Allow local commits during live mode after all safety guards pass.",
+    "maintenance_branch": "Dedicated local branch for Repo-Chief commits. Repo-Chief never pushes automatically.",
+    "priority": "Lower numbers are scanned first when multiple repos are selected.",
+    "notes": "Operator notes about rollout status or special handling."
+  },
+  "schema_version": 2,
+  "description": "Configuration-ready template for Repo-Chief managed repositories.",
   "repos": [
     {
-      "name": "InboxIQ",
-      "path": "C:/REPLACE_ME/InboxIQ",
-      "default_branch": "main",
+      "name": "PlayRank",
+      "path": "C:/Users/User/OneDrive/AI_Agents_Apps/PlayRank",
+      "default_branch": "master",
       "ecosystem": "python",
-      "checks": ["pytest", "ruff", "syntax"],
-      "docs_expected": ["README.md", "QUICKSTART.md", "ARCHITECTURE.md"],
+      "checks": ["syntax"],
+      "docs_expected": ["README.md", "docs/architecture.md", "product_brief.md"],
       "allow_auto_fix": true,
       "allow_auto_commit": true,
-      "notes": "AI-assisted inbox triage tool. Start with dry-run after onboarding."
-    },
-    {
-      "name": "LocaliSense",
-      "path": "C:/REPLACE_ME/LocaliSense",
-      "default_branch": "main",
-      "ecosystem": "node",
-      "checks": ["lint", "test", "build"],
-      "docs_expected": ["README.md", "QUICKSTART.md", "CONTRIBUTING.md"],
-      "allow_auto_fix": true,
-      "allow_auto_commit": false,
-      "notes": "Location intelligence dashboard. Auto-fix allowed, auto-commit disabled until checks stabilize."
-    },
-    {
-      "name": "StreamSync",
-      "path": "C:/REPLACE_ME/StreamSync",
-      "default_branch": "master",
-      "ecosystem": "generic",
-      "checks": ["readme", "git_status", "todo_scan"],
-      "docs_expected": ["README.md", ".env.example", "ARCHITECTURE.md"],
-      "allow_auto_fix": false,
-      "allow_auto_commit": false,
-      "notes": "Generic automation repo. Documentation-first handling."
+      "maintenance_branch": "repo-chief-maintenance",
+      "priority": 1,
+      "notes": "Low-risk portfolio MVP selected for first controlled live-mode docs rollout on repo-chief-maintenance."
     }
   ]
 }

@@ -10,6 +10,71 @@ if __package__ in {None, ""}:
 from scripts import RepoReport, RunSummary, dataclass_to_dict, utc_now_iso
 
 
+def _docs_field_name(mode: str) -> str:
+    return "docs_created_or_updated" if mode == "live" else "proposed_docs_updates"
+
+
+def _docs_section_title(mode: str) -> str:
+    return "Docs Created Or Updated" if mode == "live" else "Proposed Docs Updates"
+
+
+def _fixes_section_title(mode: str) -> str:
+    return "Applied Fixes" if mode == "live" else "Proposed Fixes"
+
+
+def _summary_fixes_title(mode: str) -> str:
+    return "Fixes Applied" if mode == "live" else "Proposed Fixes"
+
+
+def _is_actionable_fix(fix: dict) -> bool:
+    return bool(fix.get("files_changed")) or fix.get("applied", False)
+
+
+def _report_payload(report: RepoReport) -> dict:
+    payload = dataclass_to_dict(report)
+    docs = payload.pop("docs_created_or_updated", [])
+    payload[_docs_field_name(report.mode)] = docs
+    return payload
+
+
+def _summary_payload(summary: RunSummary) -> dict:
+    payload = dataclass_to_dict(summary)
+    docs = payload.pop("docs_created_or_updated", [])
+    payload[_docs_field_name(summary.mode)] = docs
+    payload["repo_reports"] = [_report_payload_obj(report, summary.mode) for report in payload.get("repo_reports", [])]
+    return payload
+
+
+def _report_payload_obj(report: dict, mode: str) -> dict:
+    payload = dict(report)
+    report_mode = payload.get("mode", mode)
+    docs_key = _docs_field_name(report_mode)
+    if "docs_created_or_updated" in payload:
+        payload[docs_key] = payload.pop("docs_created_or_updated", [])
+    else:
+        payload[docs_key] = payload.get(docs_key, [])
+    return payload
+
+
+def _materialized_fixes(report: RepoReport) -> list:
+    fixes = [dataclass_to_dict(fix) for fix in report.fixes]
+    if report.mode == "live":
+        return [fix for fix in fixes if fix.get("applied")]
+    return [fix for fix in fixes if _is_actionable_fix(fix)]
+
+
+def _aggregate_blockers(reports: list[RepoReport]) -> list[str]:
+    blockers: list[str] = []
+    for report in reports:
+        candidates = report.top_blockers
+        if not candidates and any(check.status == "failed" for check in report.checks):
+            candidates = [check.summary or check.name for check in report.checks if check.status == "failed"]
+        for blocker in candidates:
+            if blocker and blocker not in blockers:
+                blockers.append(blocker)
+    return blockers[:10]
+
+
 def _report_to_markdown(report: RepoReport) -> str:
     findings_block = "\n".join(
         f"- {finding.priority} | {finding.title}: {finding.details}" for finding in report.findings
@@ -18,7 +83,8 @@ def _report_to_markdown(report: RepoReport) -> str:
         f"- {check.status.upper()} | {check.name} | {check.summary}" for check in report.checks
     ) or "- none"
     docs_block = "\n".join(f"- {item}" for item in report.docs_created_or_updated) or "- none"
-    fixes_block = "\n".join(f"- {fix.description}" for fix in report.fixes) or "- none"
+    fixes = _materialized_fixes(report)
+    fixes_block = "\n".join(f"- {fix['description']}" for fix in fixes) or "- none"
     ideas_block = "\n".join(f"- {item}" for item in report.project_ideas) or "- none"
     commits_block = "\n".join(f"- {item}" for item in report.commits) or "- none"
     blockers_block = "\n".join(f"- {item}" for item in report.top_blockers) or "- none"
@@ -37,10 +103,10 @@ def _report_to_markdown(report: RepoReport) -> str:
 ## Checks
 {checks_block}
 
-## Applied Fixes
+## {_fixes_section_title(report.mode)}
 {fixes_block}
 
-## Docs Created Or Updated
+## {_docs_section_title(report.mode)}
 {docs_block}
 
 ## Project Ideas
@@ -69,7 +135,7 @@ def build_summary(reports: list[RepoReport], mode: str, telegram_status: str = "
     checks_failed = sum(1 for report in reports for check in report.checks if check.status == "failed")
     commits = [commit for report in reports for commit in report.commits]
     docs = [doc for report in reports for doc in report.docs_created_or_updated]
-    blockers = [blocker for report in reports for blocker in report.top_blockers][:10]
+    blockers = _aggregate_blockers(reports)
     actions = [action for report in reports for action in report.next_actions][:10]
     return RunSummary(
         timestamp=utc_now_iso(),
@@ -83,34 +149,64 @@ def build_summary(reports: list[RepoReport], mode: str, telegram_status: str = "
         top_blockers=blockers,
         next_recommended_actions=actions,
         telegram_status=telegram_status,
-        repo_reports=[dataclass_to_dict(report) for report in reports],
+        repo_reports=[_report_payload(report) for report in reports],
     )
 
 
 def _summary_to_markdown(summary: RunSummary) -> str:
-    commits_block = "\n".join(f"- {item}" for item in summary.commits_made) or "- none"
+    reports = summary.repo_reports
+    repos_block = "\n".join(f"- {item}" for item in summary.repos_scanned) or "- none"
+    fixes_block = "\n".join(
+        f"- {report['repo_name']}: {fix['description']}"
+        for report in reports
+        for fix in report.get("fixes", [])
+        if (fix.get("applied") if summary.mode == "live" else _is_actionable_fix(fix))
+    ) or "- none"
+    optimizations_block = "\n".join(
+        f"- {report['repo_name']}: {fix['description']}"
+        for report in reports
+        for fix in report.get("fixes", [])
+        if fix.get("applied") and fix.get("category") in {"cleanup", "code"}
+    ) or "- none"
+    docs_label = "Docs created or updated" if summary.mode == "live" else "Proposed docs updates"
+    docs_block = "\n".join(f"- {item}" for item in summary.docs_created_or_updated) or "- none"
+    ideas_block = "\n".join(
+        f"- {report['repo_name']}: {idea}"
+        for report in reports
+        for idea in report.get("project_ideas", [])
+    ) or "- none"
     blockers_block = "\n".join(f"- {item}" for item in summary.top_blockers) or "- none"
     actions_block = "\n".join(f"- {item}" for item in summary.next_recommended_actions) or "- none"
-    repos_text = ", ".join(summary.repos_scanned) if summary.repos_scanned else "none"
     return f"""# Repo-Chief Run Summary
 
 - Timestamp: {summary.timestamp}
 - Mode: {summary.mode}
-- Repos scanned: {repos_text}
 - Commits made: {len(summary.commits_made)}
 - Checks passed: {summary.checks_passed}
 - Checks failed: {summary.checks_failed}
-- Docs created or updated: {len(summary.docs_created_or_updated)}
+- {docs_label}: {len(summary.docs_created_or_updated)}
 - Project suggestions: {summary.project_suggestions_count}
 - Telegram status: {summary.telegram_status}
 
-## Commits
-{commits_block}
+## Repos Scanned
+{repos_block}
 
-## Top Blockers
+## {_summary_fixes_title(summary.mode)}
+{fixes_block}
+
+## Optimizations
+{optimizations_block}
+
+## {_docs_section_title(summary.mode)}
+{docs_block}
+
+## Project Suggestions
+{ideas_block}
+
+## Top Risks
 {blockers_block}
 
-## Next Recommended Actions
+## Recommended Next Actions
 {actions_block}
 """
 
@@ -120,7 +216,7 @@ def write_summary_files(summary: RunSummary, output_dir: Path) -> tuple[str, str
     markdown_path = output_dir / "latest-summary.md"
     json_path = output_dir / "latest-summary.json"
     markdown_path.write_text(_summary_to_markdown(summary), encoding="utf-8")
-    json_path.write_text(json.dumps(dataclass_to_dict(summary), indent=2), encoding="utf-8")
+    json_path.write_text(json.dumps(_summary_payload(summary), indent=2), encoding="utf-8")
     return str(markdown_path), str(json_path)
 
 

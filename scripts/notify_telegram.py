@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -53,9 +54,18 @@ def send_summary(message: str, token: str | None = None, chat_id: str | None = N
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Send a Telegram message using Repo-Chief settings.")
-    parser.add_argument("--message", required=True, help="Message text to send.")
+    parser.add_argument("--message", help="Message text to send.")
+    parser.add_argument("--test", action="store_true", help="Send a Repo-Chief Telegram test message.")
+    parser.add_argument("--summary-file", help="Path to a markdown summary file to send.")
     args = parser.parse_args()
-    result = send_summary(args.message)
+    message = args.message
+    if args.test:
+        message = "Repo-Chief Telegram integration is working."
+    elif args.summary_file:
+        message = Path(args.summary_file).read_text(encoding="utf-8")
+    if not message:
+        parser.error("provide --message, --test, or --summary-file")
+    result = send_summary(message)
     print(result["status"])
     if result.get("detail"):
         print(result["detail"])

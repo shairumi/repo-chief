@@ -13,7 +13,8 @@ from scripts.run_checks import detect_ecosystem, run_repo_checks
 
 def load_repos(config_path: Path) -> list[RepoConfig]:
     payload = json.loads(config_path.read_text(encoding="utf-8"))
-    return [RepoConfig(**item) for item in payload.get("repos", [])]
+    configs = [RepoConfig(**item) for item in payload.get("repos", [])]
+    return sorted(configs, key=lambda item: (item.priority, item.name.lower()))
 
 
 def classify_findings(check_results: list, docs_expected: list[str], repo_path: Path) -> list[Finding]:
@@ -61,6 +62,23 @@ def classify_findings(check_results: list, docs_expected: list[str], repo_path: 
     return findings
 
 
+def derive_top_blockers(findings: list[Finding], check_results: list) -> list[str]:
+    blockers: list[str] = []
+    for check in check_results:
+        if check.status != "failed":
+            continue
+        blocker = check.summary or check.name
+        if blocker and blocker not in blockers:
+            blockers.append(blocker)
+    for finding in findings:
+        if finding.priority != "P1":
+            continue
+        blocker = finding.details or finding.title
+        if blocker and blocker not in blockers:
+            blockers.append(blocker)
+    return blockers[:5]
+
+
 def scan_single_repo(config: RepoConfig) -> RepoReport:
     repo_path = config.repo_path
     accessible = repo_path.exists()
@@ -70,9 +88,10 @@ def scan_single_repo(config: RepoConfig) -> RepoReport:
     findings = classify_findings(checks, config.docs_expected, repo_path)
     git_branch = next((check.output.strip() for check in checks if check.name == "git branch --show-current" and check.output), "")
     git_status = next((check.output.strip() for check in checks if check.name == "git status --short"), "")
-    blockers = [finding.details for finding in findings if finding.priority == "P1"][:5]
+    blockers = derive_top_blockers(findings, checks)
     next_actions = [finding.suggested_action for finding in findings if finding.suggested_action][:5]
     return RepoReport(
+        mode="dry-run",
         repo_name=config.name,
         repo_path=str(repo_path),
         default_branch=config.default_branch,
@@ -88,5 +107,4 @@ def scan_single_repo(config: RepoConfig) -> RepoReport:
         warnings=[] if accessible else [f"Repository path is inaccessible: {repo_path}"],
     )
 
-
-__all__ = ["classify_findings", "load_repos", "scan_single_repo"]
+__all__ = ["classify_findings", "derive_top_blockers", "load_repos", "scan_single_repo"]

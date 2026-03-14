@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 import sys
 
@@ -15,6 +16,9 @@ TEMPLATES = {
     "CONTRIBUTING.md": "CONTRIBUTING_TEMPLATE.md",
     "ARCHITECTURE.md": "ARCHITECTURE_TEMPLATE.md",
 }
+ENV_EXAMPLE_CANDIDATES = (".env.example", ".env.sample", "env.example")
+DISCOVERY_SUFFIXES = {".py", ".js", ".ts", ".tsx", ".md", ".txt", ".json", ".yaml", ".yml"}
+SKIP_PARTS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 
 
 def template_dir() -> Path:
@@ -73,6 +77,74 @@ def render_template(template_name: str, values: dict[str, str]) -> str:
     return content
 
 
+def _detect_ecosystem(config: RepoConfig, repo_path: Path) -> str:
+    configured = config.ecosystem.lower()
+    if configured != "auto":
+        return configured
+    if (repo_path / "package.json").exists():
+        return "node"
+    if (repo_path / "pyproject.toml").exists() or (repo_path / "requirements.txt").exists() or (repo_path / "setup.py").exists():
+        return "python"
+    return "generic"
+
+
+def _iter_discovery_files(repo_path: Path) -> list[Path]:
+    files: list[Path] = []
+    for path in repo_path.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in SKIP_PARTS for part in path.parts):
+            continue
+        if path.name in ENV_EXAMPLE_CANDIDATES or path.suffix.lower() in DISCOVERY_SUFFIXES:
+            files.append(path)
+    return files
+
+
+def discover_env_var_names(config: RepoConfig, repo_path: Path) -> list[str]:
+    ecosystem = _detect_ecosystem(config, repo_path)
+    if ecosystem not in {"python", "node"}:
+        return []
+
+    patterns = [
+        re.compile(r"os\.getenv\(\s*['\"]([A-Z][A-Z0-9_]*)['\"]"),
+        re.compile(r"os\.environ\.get\(\s*['\"]([A-Z][A-Z0-9_]*)['\"]"),
+        re.compile(r"os\.environ\[\s*['\"]([A-Z][A-Z0-9_]*)['\"]\s*\]"),
+        re.compile(r"process\.env\.([A-Z][A-Z0-9_]*)"),
+        re.compile(r"process\.env\[\s*['\"]([A-Z][A-Z0-9_]*)['\"]\s*\]"),
+        re.compile(r"(?m)^\s*([A-Z][A-Z0-9_]*)\s*=\s*[^#\n]+$"),
+    ]
+    names: list[str] = []
+    for path in _iter_discovery_files(repo_path):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for pattern in patterns:
+            for match in pattern.findall(text):
+                name = match.strip()
+                if name and name not in names:
+                    names.append(name)
+    return names[:30]
+
+
+def build_env_example_content(var_names: list[str]) -> str:
+    lines = [
+        "# Example environment variables for local development.",
+        "# Replace placeholder values with values from your local environment.",
+        "",
+    ]
+    lines.extend(f"{name}=replace_me" for name in var_names)
+    return "\n".join(lines)
+
+
+def generate_env_example(config: RepoConfig, repo_path: Path, live_mode: bool) -> list[str]:
+    if any((repo_path / candidate).exists() for candidate in ENV_EXAMPLE_CANDIDATES):
+        return []
+    var_names = discover_env_var_names(config, repo_path)
+    if not var_names:
+        return []
+    if live_mode:
+        (repo_path / ".env.example").write_text(build_env_example_content(var_names) + "\n", encoding="utf-8")
+    return [".env.example"]
+
+
 def generate_missing_docs(config: RepoConfig, repo_path: Path, docs_expected: list[str], live_mode: bool) -> list[str]:
     values = _guess_overview(config)
     changed: list[str] = []
@@ -87,6 +159,7 @@ def generate_missing_docs(config: RepoConfig, repo_path: Path, docs_expected: li
         changed.append(doc_name)
         if live_mode:
             target.write_text(content + "\n", encoding="utf-8")
+    changed.extend(generate_env_example(config, repo_path, live_mode))
     return changed
 
 
@@ -100,4 +173,12 @@ def improve_readme(config: RepoConfig, repo_path: Path, live_mode: bool) -> list
     return []
 
 
-__all__ = ["assess_readme_completeness", "generate_missing_docs", "improve_readme", "render_template"]
+__all__ = [
+    "assess_readme_completeness",
+    "build_env_example_content",
+    "discover_env_var_names",
+    "generate_env_example",
+    "generate_missing_docs",
+    "improve_readme",
+    "render_template",
+]

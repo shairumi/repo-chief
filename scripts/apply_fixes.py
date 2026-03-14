@@ -60,7 +60,11 @@ def _fix_trivial_python_imports(repo_path: Path, live_mode: bool) -> list[FixAct
             actions.append(
                 FixAction(
                     category="code",
-                    description=f"Normalized obvious import casing in {path.name}",
+                    description=(
+                        f"Normalized obvious import casing in {path.name}"
+                        if live_mode
+                        else f"Proposed normalizing obvious import casing in {path.name}"
+                    ),
                     files_changed=[str(path)],
                     commit_prefix="fix",
                     applied=live_mode,
@@ -90,7 +94,11 @@ def _trim_trailing_whitespace(repo_path: Path, live_mode: bool) -> list[FixActio
     return [
         FixAction(
             category="cleanup",
-            description="Trimmed trailing whitespace in text files",
+            description=(
+                "Trimmed trailing whitespace in text files"
+                if live_mode
+                else "Proposed trimming trailing whitespace in text files"
+            ),
             files_changed=changed_files,
             commit_prefix="perf",
             applied=live_mode,
@@ -111,7 +119,11 @@ def apply_safe_fixes(config: RepoConfig, findings: list[Finding], repo_path: Pat
         actions.append(
             FixAction(
                 category="docs",
-                description="Generated or improved repository docs",
+                description=(
+                    "Generated or improved repository docs/config artifacts"
+                    if live_mode
+                    else "Proposed documentation/config improvements"
+                ),
                 files_changed=[str(repo_path / item) for item in doc_changes],
                 commit_prefix="docs",
                 applied=live_mode,
@@ -139,6 +151,13 @@ def commit_changes(repo_path: Path, message: str) -> tuple[bool, str]:
         return False, status.stderr.strip() or "git status failed"
     if not status.stdout.strip():
         return False, "no file changes"
+    changed_files = {
+        line[3:].strip()
+        for line in status.stdout.splitlines()
+        if len(line) >= 4 and line[3:].strip()
+    }
+    if len(changed_files) > 20:
+        return False, "Large change set detected. Manual review required."
     add_result = _run_git(["git", "add", "-A"], repo_path)
     if add_result.returncode != 0:
         return False, add_result.stderr.strip() or "git add failed"

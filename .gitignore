@@ -1,7 +1,43 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.token
+*.secret
+
+# local repo-chief config
+repos.local.json
+config/repos.local.json
+IDENTITY.md
+TOOLS.md
+
+# local OpenClaw / operator state
+.openclaw/
+outputs/*
+!outputs/.gitkeep
+!outputs/repo-reports/
+!outputs/repo-reports/.gitkeep
+!outputs/project-ideas/
+!outputs/project-ideas/.gitkeep
+*.log
+
+# python
 .tmp-tests/
 __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.mypy_cache/
+.ruff_cache/
 .uv-cache/
-.env
+uv.lock
+
+# node
+node_modules/
+dist/
+build/
+
+# system/editor noise
+.DS_Store
+Thumbs.db

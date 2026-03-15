@@ -1,0 +1,44 @@
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "dmPolicy": "pairing",
+      "allowFrom": [],
+      "groupPolicy": "allowlist",
+      "streaming": "partial",
+      "groups": {
+        "*": {
+          "requireMention": true
+        }
+      },
+      "accounts": {
+        "default": {
+          "name": "DefaultBot",
+          "botToken": "REPLACE_WITH_DEFAULT_BOT_TOKEN"
+        },
+        "repochief": {
+          "name": "Repo Chief",
+          "botToken": "REPLACE_WITH_REPOCHIEF_BOT_TOKEN"
+        }
+      }
+    }
+  },
+  "agents": {
+    "list": [
+      {
+        "id": "repo-chief",
+        "name": "Repo Chief",
+        "workspace": "C:\\REPLACE_ME\\path\\to\\repo-chief"
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "agentId": "repo-chief",
+      "match": {
+        "channel": "telegram",
+        "accountId": "repochief"
+      }
+    }
+  ]
+}

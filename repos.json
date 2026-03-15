@@ -1,8 +1,8 @@
 {
-  "_comment": "Repo-Chief configuration template. Replace REPLACE_ME with your Windows username and adjust repo names, checks, and notes before running live mode.",
+  "_comment": "Public-safe Repo-Chief configuration template. Copy this file to repos.local.json or set REPO_CHIEF_REPOS_FILE to a private config path for your real local repositories.",
   "_field_docs": {
     "name": "Display name used in reports and commit messages.",
-    "path": "Absolute local repository path on disk.",
+    "path": "Absolute or workspace-relative local repository path.",
     "default_branch": "Primary branch that humans merge into, usually main or master.",
     "ecosystem": "Use python, node, generic, or auto to let Repo-Chief detect it.",
     "checks": "Checks Repo-Chief should attempt for the repository.",
@@ -14,20 +14,33 @@
     "notes": "Operator notes about rollout status or special handling."
   },
   "schema_version": 2,
-  "description": "Configuration-ready template for Repo-Chief managed repositories.",
+  "description": "Public-safe template for Repo-Chief managed repositories.",
   "repos": [
     {
-      "name": "PlayRank",
-      "path": "C:/Users/User/OneDrive/AI_Agents_Apps/PlayRank",
-      "default_branch": "master",
+      "name": "ExamplePythonRepo",
+      "path": "C:/REPLACE_ME/path/to/example-python-repo",
+      "default_branch": "main",
       "ecosystem": "python",
-      "checks": ["syntax"],
-      "docs_expected": ["README.md", "docs/architecture.md", "product_brief.md"],
-      "allow_auto_fix": true,
-      "allow_auto_commit": true,
+      "checks": ["syntax", "pytest"],
+      "docs_expected": ["README.md", "QUICKSTART.md", ".env.example"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
       "maintenance_branch": "repo-chief-maintenance",
       "priority": 1,
-      "notes": "Low-risk portfolio MVP selected for first controlled live-mode docs rollout on repo-chief-maintenance."
+      "notes": "Start in dry-run mode until the repo proves stable."
+    },
+    {
+      "name": "ExampleNodeRepo",
+      "path": "C:/REPLACE_ME/path/to/example-node-repo",
+      "default_branch": "main",
+      "ecosystem": "node",
+      "checks": ["lint", "build"],
+      "docs_expected": ["README.md", "docs/ARCHITECTURE.md"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
+      "maintenance_branch": "repo-chief-maintenance",
+      "priority": 2,
+      "notes": "Keep live mode disabled until checks and docs are trustworthy."
     }
   ]
 }

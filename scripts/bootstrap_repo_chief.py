@@ -9,7 +9,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.run_repo_chief import BASE_DIR, OUTPUTS_DIR, REPORTS_DIR, IDEAS_DIR, validate_configs
-from scripts.scan_repo import load_repos
+from scripts.scan_repo import load_repos, resolve_repos_config_path
 
 
 STARTUP_REPORT = OUTPUTS_DIR / "startup-report.md"
@@ -77,7 +77,7 @@ def _write_startup_report(created_dirs: list[str], env_status: str, validation_r
 def main() -> int:
     created_dirs = _ensure_directories()
     env_status = _ensure_env_file()
-    configs = load_repos(BASE_DIR / "repos.json")
+    configs = load_repos(resolve_repos_config_path(BASE_DIR))
     validation_results, is_valid = validate_configs(configs)
     dry_run_status = _run_first_repo_dry_run(configs)
     _write_startup_report(created_dirs, env_status, validation_results, dry_run_status)

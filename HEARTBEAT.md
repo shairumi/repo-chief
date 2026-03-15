@@ -2,6 +2,7 @@
 
 On each recurring run:
 
+0. If the incoming operator message starts with `/`, route it through `python scripts/operator_commands.py --message "<command>"` before any free-form reasoning.
 1. Load configured repositories from `repos.json`.
 2. Scan each target repository in priority order P1 to P4.
 3. Run checks and classify findings.

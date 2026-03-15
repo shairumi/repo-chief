@@ -1,0 +1,59 @@
+{
+  "_comment": "Copy to repos.local.json or another private path, then point REPO_CHIEF_REPOS_FILE at that file if needed.",
+  "_field_docs": {
+    "name": "Display name used in reports and commit messages.",
+    "path": "Absolute or workspace-relative local repository path.",
+    "default_branch": "Primary branch that humans merge into, usually main or master.",
+    "ecosystem": "Use python, node, generic, or auto to let Repo-Chief detect it.",
+    "checks": "Checks Repo-Chief should attempt for the repository.",
+    "docs_expected": "Repository-local docs that should exist.",
+    "allow_auto_fix": "Allow bounded automated edits during live mode.",
+    "allow_auto_commit": "Allow local commits during live mode after all safety guards pass.",
+    "maintenance_branch": "Dedicated local branch for Repo-Chief commits. Repo-Chief never pushes automatically.",
+    "priority": "Lower numbers are scanned first when multiple repos are selected.",
+    "notes": "Operator notes about rollout status or special handling."
+  },
+  "schema_version": 2,
+  "description": "Example Repo-Chief repository configuration.",
+  "repos": [
+    {
+      "name": "ExamplePythonRepo",
+      "path": "./relative/path/to/example-python-repo",
+      "default_branch": "main",
+      "ecosystem": "python",
+      "checks": ["syntax", "pytest"],
+      "docs_expected": ["README.md", "QUICKSTART.md", ".env.example"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
+      "maintenance_branch": "repo-chief-maintenance",
+      "priority": 1,
+      "notes": "Use dry-run first."
+    },
+    {
+      "name": "ExampleNodeRepo",
+      "path": "./relative/path/to/example-node-repo",
+      "default_branch": "main",
+      "ecosystem": "node",
+      "checks": ["lint", "build"],
+      "docs_expected": ["README.md", "docs/ARCHITECTURE.md"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
+      "maintenance_branch": "repo-chief-maintenance",
+      "priority": 2,
+      "notes": "Enable commits only after repeated clean dry-runs."
+    },
+    {
+      "name": "ExampleGenericRepo",
+      "path": "./relative/path/to/example-generic-repo",
+      "default_branch": "main",
+      "ecosystem": "generic",
+      "checks": ["status"],
+      "docs_expected": ["README.md"],
+      "allow_auto_fix": false,
+      "allow_auto_commit": false,
+      "maintenance_branch": "repo-chief-maintenance",
+      "priority": 3,
+      "notes": "Good starter repo for validating operator workflow."
+    }
+  ]
+}

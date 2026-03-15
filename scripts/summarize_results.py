@@ -89,6 +89,13 @@ def _report_to_markdown(report: RepoReport) -> str:
     commits_block = "\n".join(f"- {item}" for item in report.commits) or "- none"
     blockers_block = "\n".join(f"- {item}" for item in report.top_blockers) or "- none"
     actions_block = "\n".join(f"- {item}" for item in report.next_actions) or "- none"
+    cleanup_block = "\n".join(
+        f"- {item.path} | status={item.git_status.strip() or '??'} | category={item.category} | risk={item.risk} | "
+        f"safe_to_clean={'yes' if item.safe_to_clean else 'no'} | gitignore={'yes' if item.gitignore_recommended else 'no'} | "
+        f"{item.recommended_action}"
+        for item in report.cleanup_proposals
+    ) or "- none"
+    gitignore_block = "\n".join(f"- {item}" for item in report.gitignore_updates_recommended) or "- none"
     return f"""# Repo Report: {report.repo_name}
 
 - Timestamp: {report.timestamp}
@@ -108,6 +115,12 @@ def _report_to_markdown(report: RepoReport) -> str:
 
 ## {_docs_section_title(report.mode)}
 {docs_block}
+
+## Preflight Cleanup Proposal
+{cleanup_block}
+
+## Gitignore Updates Recommended
+{gitignore_block}
 
 ## Project Ideas
 {ideas_block}
@@ -130,7 +143,15 @@ def write_repo_report(report: RepoReport, output_dir: Path) -> str:
     return str(target)
 
 
-def build_summary(reports: list[RepoReport], mode: str, telegram_status: str = "not-attempted") -> RunSummary:
+def build_summary(
+    reports: list[RepoReport],
+    mode: str,
+    telegram_status: str = "not-attempted",
+    *,
+    active_priorities: list[str] | None = None,
+    learned: list[str] | None = None,
+    changed: list[str] | None = None,
+) -> RunSummary:
     checks_passed = sum(1 for report in reports for check in report.checks if check.status == "passed")
     checks_failed = sum(1 for report in reports for check in report.checks if check.status == "failed")
     commits = [commit for report in reports for commit in report.commits]
@@ -148,6 +169,9 @@ def build_summary(reports: list[RepoReport], mode: str, telegram_status: str = "
         project_suggestions_count=sum(len(report.project_ideas) for report in reports),
         top_blockers=blockers,
         next_recommended_actions=actions,
+        active_priorities=active_priorities or [],
+        learned=learned or [],
+        changed=changed or [],
         telegram_status=telegram_status,
         repo_reports=[_report_payload(report) for report in reports],
     )
@@ -177,6 +201,18 @@ def _summary_to_markdown(summary: RunSummary) -> str:
     ) or "- none"
     blockers_block = "\n".join(f"- {item}" for item in summary.top_blockers) or "- none"
     actions_block = "\n".join(f"- {item}" for item in summary.next_recommended_actions) or "- none"
+    priorities_block = "\n".join(f"- {item}" for item in summary.active_priorities) or "- none"
+    learned_block = "\n".join(f"- {item}" for item in summary.learned)
+    changed_block = "\n".join(f"- {item}" for item in summary.changed)
+    calibration_block = ""
+    if summary.learned or summary.changed:
+        calibration_block = f"""
+
+## I Learned
+{learned_block or "- none"}
+
+## I Changed
+{changed_block or "- none"}"""
     return f"""# Repo-Chief Run Summary
 
 - Timestamp: {summary.timestamp}
@@ -187,6 +223,9 @@ def _summary_to_markdown(summary: RunSummary) -> str:
 - {docs_label}: {len(summary.docs_created_or_updated)}
 - Project suggestions: {summary.project_suggestions_count}
 - Telegram status: {summary.telegram_status}
+
+## Active Priorities
+{priorities_block}
 
 ## Repos Scanned
 {repos_block}
@@ -208,6 +247,7 @@ def _summary_to_markdown(summary: RunSummary) -> str:
 
 ## Recommended Next Actions
 {actions_block}
+{calibration_block}
 """
 
 

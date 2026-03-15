@@ -4,7 +4,7 @@ Repo-Chief operates as a local batch agent for repository maintenance and portfo
 
 ## Flow
 1. Configuration ingestion
-   - Load CLI options, environment variables, and `repos.json`.
+   - Load CLI options, environment variables, and the active repo config file.
    - Select one repo or a bounded list of repos for the current run.
 2. Repository scanning
    - Inspect local path, git metadata, ecosystem signals, and expected documentation.

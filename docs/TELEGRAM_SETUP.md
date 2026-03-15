@@ -1,35 +1,52 @@
 # Telegram Setup
 
-## How It Works
-Repo-Chief sends a concise text summary through the Telegram Bot API after each run. The notifier reads credentials from environment variables and posts a formatted message to a chat.
+## Goal
+Connect a Telegram bot to Repo-Chief safely through OpenClaw without committing secrets.
 
-## Required Environment Variables
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_CHAT_ID`
-
-## Getting a Bot Token
-1. Open Telegram and start a chat with `@BotFather`.
+## Create A Bot
+1. Open Telegram and message `@BotFather`.
 2. Run `/newbot`.
-3. Follow the prompts to create a bot.
-4. Copy the resulting bot token into `TELEGRAM_BOT_TOKEN`.
+3. Follow the prompts.
+4. Store the bot token in your local `.env` or local OpenClaw config only.
 
-## Getting a Chat ID
-Options:
-- send a message to the bot and inspect updates using the Bot API
-- add the bot to a private channel or group and inspect the channel/group id
+Do not commit the token.
 
-Example update lookup:
+## Store The Token Safely
+Recommended options:
+- local `.env`
+- local OpenClaw config outside this repo
+- a local token file referenced by OpenClaw
+
+Never store a real token in version-controlled files.
+
+## Connect Telegram To OpenClaw
+1. Add Repo-Chief as a named OpenClaw agent.
+2. Bind the intended Telegram account to that agent.
+3. Restart the OpenClaw gateway.
+4. Pair the Telegram user if your OpenClaw DM policy requires pairing.
+
+Use the sanitized example config in [docs/OPENCLAW_TELEGRAM_CONFIG_EXAMPLE.json](OPENCLAW_TELEGRAM_CONFIG_EXAMPLE.json).
+
+## Verify The Correct Bot Starts
+- check OpenClaw logs
+- confirm the intended Telegram account id is bound to `repo-chief`
+- send `/help` and confirm Repo-Chief returns the control panel
+
+## Pairing Flow
+Typical flow:
+1. DM the bot.
+2. Receive a pairing code.
+3. Approve the pairing in OpenClaw.
+4. Send `/help`.
+
+## Troubleshooting Wrong Bot Or Provider
+- confirm the binding uses the correct Telegram `accountId`
+- confirm the legacy single-bot config is not still overriding multi-account config
+- restart the gateway after config changes
+- test from CLI first if Telegram routing looks wrong
+
+CLI test:
+
 ```powershell
-Invoke-RestMethod "https://api.telegram.org/bot$env:TELEGRAM_BOT_TOKEN/getUpdates"
+openclaw agent --agent repo-chief --message "/help"
 ```
-
-## Test Command Example
-```powershell
-python .\scripts\notify_telegram.py --message "Repo-Chief test notification"
-```
-
-## Troubleshooting
-- `401 Unauthorized`: the bot token is invalid.
-- `400 chat not found`: the chat id is wrong or the bot lacks access.
-- silent failure in runs: check whether env vars are populated and whether outbound network access is allowed in the execution environment.
-- long summaries: Repo-Chief chunks long messages automatically.

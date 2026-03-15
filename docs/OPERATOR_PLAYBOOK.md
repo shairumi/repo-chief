@@ -37,7 +37,7 @@ If the maintenance branch has not been shared and you explicitly want to discard
 4. Check `outputs/startup-report.md` after bootstrap runs.
 
 ## Onboard A New Repo
-1. Add the repository to `repos.json`.
+1. Add the repository to `repos.local.json` or your private repo config file.
 2. Set the real path, ecosystem, expected docs, and priority.
 3. Keep `allow_auto_commit` set to `false` initially.
 4. Run `python scripts/run_repo_chief.py --validate-config`.
@@ -45,4 +45,4 @@ If the maintenance branch has not been shared and you explicitly want to discard
 6. Enable live mode only after the output is stable.
 
 ## Disable Auto-Commit
-Set `allow_auto_commit` to `false` in `repos.json` for the repository. Repo-Chief will still scan, report, and suggest changes, but it will not create local commits.
+Set `allow_auto_commit` to `false` in your private repo config file for the repository. Repo-Chief will still scan, report, and suggest changes, but it will not create local commits.

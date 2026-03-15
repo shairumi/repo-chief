@@ -11,7 +11,7 @@ Repo-Chief is designed to be scheduled later by OpenClaw cron, but it does not d
   - useful for broader portfolio planning when code changes are not desired
 
 ## Safe Rollout Sequence
-1. Configure repositories in `repos.json`.
+1. Configure repositories in `repos.local.json` or a private repo config file.
 2. Run nightly dry-run for all repositories.
 3. Review markdown and JSON output for one week.
 4. Enable `allow_auto_fix` for stable repositories.

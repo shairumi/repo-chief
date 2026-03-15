@@ -1,0 +1,11 @@
+{
+  "total_runs": 12,
+  "dry_runs": 10,
+  "live_runs": 2,
+  "runs_with_zero_manual_follow_up": 6,
+  "real_issues_caught": 9,
+  "safe_fixes_committed": 2,
+  "rollbacks_required": 0,
+  "noisy_findings_count": 1,
+  "blocked_live_runs_count": 1
+}

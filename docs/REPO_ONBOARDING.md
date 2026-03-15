@@ -1,7 +1,7 @@
 # Repo Onboarding
 
 ## Add a New Repository
-1. Add a new entry to `repos.json`.
+1. Add a new entry to `repos.local.json` or your private repo config file.
 2. Set `name`, `path`, `default_branch`, and an ecosystem hint.
 3. Choose checks that match the repo.
 4. Define `docs_expected` for the repo's maturity and collaboration needs.

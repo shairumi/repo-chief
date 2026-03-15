@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -9,6 +10,16 @@ if __package__ in {None, ""}:
 
 from scripts import Finding, RepoConfig, RepoReport, utc_now_iso
 from scripts.run_checks import detect_ecosystem, run_repo_checks
+
+
+def resolve_repos_config_path(base_dir: Path) -> Path:
+    env_path = os.getenv("REPO_CHIEF_REPOS_FILE")
+    if env_path:
+        return Path(env_path)
+    local_override = base_dir / "repos.local.json"
+    if local_override.exists():
+        return local_override
+    return base_dir / "repos.json"
 
 
 def load_repos(config_path: Path) -> list[RepoConfig]:
@@ -107,4 +118,4 @@ def scan_single_repo(config: RepoConfig) -> RepoReport:
         warnings=[] if accessible else [f"Repository path is inaccessible: {repo_path}"],
     )
 
-__all__ = ["classify_findings", "derive_top_blockers", "load_repos", "scan_single_repo"]
+__all__ = ["classify_findings", "derive_top_blockers", "load_repos", "resolve_repos_config_path", "scan_single_repo"]

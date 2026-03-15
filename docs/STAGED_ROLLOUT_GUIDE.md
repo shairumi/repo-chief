@@ -1,7 +1,7 @@
 # Staged Rollout Guide
 
 ## Phase 1: Configuration Only
-1. Replace placeholder paths in `repos.json`.
+1. Replace placeholder paths in `repos.local.json` or your private repo config file.
 2. Leave `allow_auto_commit` set to `false` for every repository.
 3. Run `python scripts/run_repo_chief.py --validate-config`.
 
@@ -17,7 +17,7 @@
 
 ## Phase 4: Maintenance Branch Preparation
 1. Ensure each candidate repository has a clean working tree.
-2. Confirm the default branch name in `repos.json`.
+2. Confirm the default branch name in your private repo config file.
 3. Set `maintenance_branch` if a repo needs a non-default maintenance branch name.
 
 ## Phase 5: Limited Live Mode

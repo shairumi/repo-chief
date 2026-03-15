@@ -19,6 +19,17 @@ TEMPLATES = {
 ENV_EXAMPLE_CANDIDATES = (".env.example", ".env.sample", "env.example")
 DISCOVERY_SUFFIXES = {".py", ".js", ".ts", ".tsx", ".md", ".txt", ".json", ".yaml", ".yml"}
 SKIP_PARTS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
+README_REQUIRED_SECTIONS = ("overview", "setup", "usage")
+README_SECTION_ALIASES = {
+    "overview": ("overview", "about", "introduction", "summary"),
+    "setup": ("setup", "installation", "install", "getting started", "quickstart"),
+    "usage": ("usage", "run", "running", "how to use"),
+}
+README_TEMPLATE_SECTION_TITLES = {
+    "overview": "Overview",
+    "setup": "Setup",
+    "usage": "Usage",
+}
 
 
 def template_dir() -> Path:
@@ -32,10 +43,15 @@ def load_template(template_name: str) -> str:
 def assess_readme_completeness(repo_path: Path) -> dict:
     readme = repo_path / "README.md"
     if not readme.exists():
-        return {"exists": False, "missing_sections": ["overview", "setup", "usage"]}
-    text = readme.read_text(encoding="utf-8", errors="ignore").lower()
-    required = ["overview", "setup", "usage"]
-    missing = [section for section in required if section not in text]
+        return {"exists": False, "missing_sections": list(README_REQUIRED_SECTIONS)}
+    text = readme.read_text(encoding="utf-8", errors="ignore")
+    headings = _extract_readme_headings(text)
+    lower_text = text.lower()
+    missing = [
+        section
+        for section in README_REQUIRED_SECTIONS
+        if not _has_readme_section(section, headings, lower_text)
+    ]
     return {"exists": True, "missing_sections": missing}
 
 
@@ -111,7 +127,6 @@ def discover_env_var_names(config: RepoConfig, repo_path: Path) -> list[str]:
         re.compile(r"os\.environ\[\s*['\"]([A-Z][A-Z0-9_]*)['\"]\s*\]"),
         re.compile(r"process\.env\.([A-Z][A-Z0-9_]*)"),
         re.compile(r"process\.env\[\s*['\"]([A-Z][A-Z0-9_]*)['\"]\s*\]"),
-        re.compile(r"(?m)^\s*([A-Z][A-Z0-9_]*)\s*=\s*[^#\n]+$"),
     ]
     names: list[str] = []
     for path in _iter_discovery_files(repo_path):
@@ -130,7 +145,10 @@ def build_env_example_content(var_names: list[str]) -> str:
         "# Replace placeholder values with values from your local environment.",
         "",
     ]
-    lines.extend(f"{name}=replace_me" for name in var_names)
+    if var_names:
+        lines.extend(f"{name}=replace_me" for name in var_names)
+    else:
+        lines.append("# No environment variables were auto-detected for this repository.")
     return "\n".join(lines)
 
 
@@ -138,8 +156,6 @@ def generate_env_example(config: RepoConfig, repo_path: Path, live_mode: bool) -
     if any((repo_path / candidate).exists() for candidate in ENV_EXAMPLE_CANDIDATES):
         return []
     var_names = discover_env_var_names(config, repo_path)
-    if not var_names:
-        return []
     if live_mode:
         (repo_path / ".env.example").write_text(build_env_example_content(var_names) + "\n", encoding="utf-8")
     return [".env.example"]
@@ -165,12 +181,105 @@ def generate_missing_docs(config: RepoConfig, repo_path: Path, docs_expected: li
 
 def improve_readme(config: RepoConfig, repo_path: Path, live_mode: bool) -> list[str]:
     assessment = assess_readme_completeness(repo_path)
-    if not assessment["exists"] or assessment["missing_sections"]:
+    readme_path = repo_path / "README.md"
+    if not assessment["exists"]:
         content = render_template("README_TEMPLATE.md", _guess_overview(config))
         if live_mode:
-            (repo_path / "README.md").write_text(content + "\n", encoding="utf-8")
+            readme_path.write_text(content + "\n", encoding="utf-8")
         return ["README.md"]
-    return []
+    if not assessment["missing_sections"]:
+        return []
+
+    original = readme_path.read_text(encoding="utf-8", errors="ignore")
+    if _readme_is_nearly_empty(original):
+        content = render_template("README_TEMPLATE.md", _guess_overview(config))
+    else:
+        content = _augment_existing_readme(config, original, assessment["missing_sections"])
+    if live_mode:
+        readme_path.write_text(content + "\n", encoding="utf-8")
+    return ["README.md"]
+
+
+def _extract_readme_headings(text: str) -> list[str]:
+    return [match.group(2).strip().lower() for match in re.finditer(r"^(#{1,6})\s+(.+?)\s*$", text, re.MULTILINE)]
+
+
+def _has_readme_section(section_name: str, headings: list[str], lower_text: str) -> bool:
+    aliases = README_SECTION_ALIASES.get(section_name, (section_name,))
+    if any(alias in headings for alias in aliases):
+        return True
+    return any(alias in lower_text for alias in aliases)
+
+
+def _readme_is_nearly_empty(text: str) -> bool:
+    stripped = text.strip()
+    if not stripped:
+        return True
+    non_empty_lines = [line for line in stripped.splitlines() if line.strip()]
+    word_count = len(re.findall(r"\b\w+\b", stripped))
+    return len(non_empty_lines) <= 3 and word_count < 20
+
+
+def _augment_existing_readme(config: RepoConfig, original: str, missing_sections: list[str]) -> str:
+    template_sections = _extract_template_sections(render_template("README_TEMPLATE.md", _guess_overview(config)))
+    updated = original.rstrip()
+    for section_name in README_REQUIRED_SECTIONS:
+        if section_name not in missing_sections:
+            continue
+        block = template_sections.get(README_TEMPLATE_SECTION_TITLES[section_name], "").strip()
+        if not block:
+            continue
+        updated = _insert_readme_section(updated, section_name, block)
+    return updated.rstrip()
+
+
+def _extract_template_sections(template_text: str) -> dict[str, str]:
+    matches = list(re.finditer(r"^##\s+(.+?)\s*$", template_text, re.MULTILINE))
+    sections: dict[str, str] = {}
+    for index, match in enumerate(matches):
+        start = match.start()
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(template_text)
+        sections[match.group(1).strip()] = template_text[start:end].strip()
+    return sections
+
+
+def _insert_readme_section(text: str, section_name: str, block: str) -> str:
+    insert_at = len(text)
+    if section_name == "overview":
+        match = re.search(r"^##\s+", text, re.MULTILINE)
+        insert_at = match.start() if match else len(text)
+    elif section_name == "setup":
+        insert_at = _find_heading_index(text, README_SECTION_ALIASES["usage"])
+    elif section_name == "usage":
+        insert_at = _find_heading_after_aliases(text, README_SECTION_ALIASES["setup"])
+
+    before = text[:insert_at].rstrip()
+    after = text[insert_at:].lstrip()
+    if before:
+        before = before + "\n\n"
+    if after:
+        return f"{before}{block}\n\n{after}".rstrip()
+    return f"{before}{block}".rstrip()
+
+
+def _find_heading_index(text: str, aliases: tuple[str, ...]) -> int:
+    for match in re.finditer(r"^##\s+(.+?)\s*$", text, re.MULTILINE):
+        heading = match.group(1).strip().lower()
+        if heading in aliases:
+            return match.start()
+    return len(text)
+
+
+def _find_heading_after_aliases(text: str, aliases: tuple[str, ...]) -> int:
+    matches = list(re.finditer(r"^##\s+(.+?)\s*$", text, re.MULTILINE))
+    for index, match in enumerate(matches):
+        heading = match.group(1).strip().lower()
+        if heading not in aliases:
+            continue
+        if index + 1 < len(matches):
+            return matches[index + 1].start()
+        return len(text)
+    return len(text)
 
 
 __all__ = [
